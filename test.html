@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern 3D Real Estate</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 8%;
+      position: absolute;
+      top: 0;
+      width: 100%;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .logo span {
+      color: #38bdf8;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #38bdf8;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      padding: 0 8%;
+      position: relative;
+    }
+
+    .hero-text {
+      flex: 1;
+      z-index: 2;
+    }
+
+    .hero-text h1 {
+      font-size: 56px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .hero-text h1 span {
+      color: #38bdf8;
+    }
+
+    .hero-text p {
+      color: #94a3b8;
+      font-size: 18px;
+      margin-bottom: 30px;
+      max-width: 480px;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #0284c7;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    /* 3D Canvas Container */
+    .canvas-container {
+      flex: 1;
+      height: 100vh;
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 60%;
+      cursor: grab;
+    }
+
+    .canvas-container:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">LUXE<span>ESTATE</span></div>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Properties</a></li>
+      <li><a href="#">3D Tour</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Explore Your <br><span>Future Home</span> in 3D</h1>
+      <p>Interactive 3D visualization for premium architectural designs and luxury real estate properties.</p>
+      <button class="btn">Explore Properties</button>
+    </div>
+
+    <!-- 3D Canvas Location -->
+    <div class="canvas-container" id="3d-container"></div>
+  </section>
+
+  <!-- Include Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    // --- 1. Scene, Camera, Renderer Setup ---
+    const container = document.getElementById('3d-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      1000
+    );
+    camera.position.set(8, 6, 10);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    // --- 2. Orbit Controls (Mouse Drag/Zoom) ---
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxPolarAngle = Math.PI / 2.1; // Prevent going under floor
+
+    // --- 3. Lighting ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(10, 20, 10);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // --- 4. Create Procedural 3D Modern House ---
+    const houseGroup = new THREE.Group();
+
+    // Base Ground/Grass
+    const groundGeo = new THREE.PlaneGeometry(12, 12);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.01;
+    scene.add(ground);
+
+    // House Base Structure
+    const baseGeo = new THREE.BoxGeometry(4, 2.5, 4);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+    const base = new THREE.Mesh(baseGeo, wallMat);
+    base.position.y = 1.25;
+    houseGroup.add(base);
+
+    // Second Floor (Modern Cantilever Style)
+    const secondGeo = new THREE.BoxGeometry(3.5, 2, 4.5);
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+    const secondFloor = new THREE.Mesh(secondGeo, woodMat);
+    secondFloor.position.set(-0.5, 3.5, 0);
+    houseGroup.add(secondFloor);
+
+    // Glass Windows
+    const windowGeo = new THREE.PlaneGeometry(2, 1.2);
+    const windowMat = new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.7,
+      roughness: 0.1,
+      metalness: 0.8
+    });
+
+    const window1 = new THREE.Mesh(windowGeo, windowMat);
+    window1.position.set(0, 1.5, 2.01);
+    houseGroup.add(window1);
+
+    const window2 = new THREE.Mesh(windowGeo, windowMat);
+    window2.position.set(-0.5, 3.8, 2.26);
+    houseGroup.add(window2);
+
+    // Pool
+    const poolGeo = new THREE.BoxGeometry(3, 0.1, 2);
+    const poolMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.1 });
+    const pool = new THREE.Mesh(poolGeo, poolMat);
+    pool.position.set(2.5, 0.05, 1);
+    houseGroup.add(pool);
+
+    scene.add(houseGroup);
+
+    // --- 5. Animation Loop ---
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      // Auto Rotation when idle
+      houseGroup.rotation.y += 0.003;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // --- 6. Responsive Resize ---
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+</body>
+</html>
